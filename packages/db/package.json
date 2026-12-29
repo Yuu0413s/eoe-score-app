@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/client.ts",
-    "./schema": "./src/schema.ts"
+    "./schema": "./src/schema.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -20,6 +21,7 @@
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/bun": "^1.4.5",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2"

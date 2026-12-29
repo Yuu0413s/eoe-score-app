@@ -12,7 +12,7 @@
 - API: Hono → Cloudflare Workers
 - Mac アプリ: Swift（中身は未着手）
 - DB: Neon PostgreSQL + Drizzle ORM
-- ログイン: better-auth（Google）※未導入
+- ログイン: better-auth（Google）
 - 通知メール: Resend ※未導入
 - Lint / 整形: Biome
 - テスト: `bun test`（バックエンドのみ。フロントエンドのテストは書かない）

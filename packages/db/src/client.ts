@@ -1,10 +1,14 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
+
+// 本番の Neon とテストの PGlite の両方を受け取れるように、接続の方法に依存しない型にする
+export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 // Workers では環境変数を process.env ではなく、リクエストごとの env から受け取る。
 // そのため接続文字列を引数でもらい、呼び出す側で DB の接続を作る
-export function createDb(databaseUrl: string) {
+export function createDb(databaseUrl: string): Db {
   return drizzle({
     client: neon(databaseUrl),
     schema,
@@ -12,5 +16,3 @@ export function createDb(databaseUrl: string) {
     casing: "snake_case",
   });
 }
-
-export type Db = ReturnType<typeof createDb>;

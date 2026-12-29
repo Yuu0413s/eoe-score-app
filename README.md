@@ -10,7 +10,18 @@
 ```sh
 bun install
 cp .env.example .env   # 値は Neon の画面から写す
-bun run db:check-connection
+bun run db:check-connection   # dev ブランチのホスト名と、2つの database= が同じことを確かめる
+bun run db:migrate
+```
+
+次に、Google の OAuth クライアント（Google ログインを使うための登録）を作る。画面の名前や並びは変わることがある。
+
+1. Google Cloud の画面でプロジェクトを作り、OAuth の同意画面を設定する
+2. 種類が「ウェブ アプリケーション」の OAuth クライアントを作る
+   - 承認済みのリダイレクト URI: `http://localhost:5173/api/auth/callback/google`
+3. `apps/api/.dev.vars` を作り、`DATABASE_URL`（`.env` と同じ値）と、`.env.example` の「ログイン」の4つを書く
+
+```sh
 bun run dev:api        # 別のターミナルで
 bun run dev:web
 ```
@@ -25,3 +36,25 @@ bun run typecheck
 bun run lint
 bun run format
 ```
+
+## 研究者の役割を付ける
+
+新しく登録した人の役割は、全員 `participant`（参加者）になる。研究者にする人には、先に一度ログインしてもらい、Neon の画面で次の SQL を実行する。
+
+```sql
+update users set role = 'researcher' where email = '…';
+```
+
+研究者にも参加者IDが1つ付く。
+
+## ログインできない人を直す
+
+`error=account_not_linked` でログインできないときは、登録が途中で失敗し、`users` の行だけが残っている可能性がある。Neon の画面で次の SQL を実行し、もう一度ログインしてもらう。参加者IDは新しい番号になる。
+
+```sql
+delete from users
+where email = '…'
+  and not exists (select 1 from accounts where accounts.user_id = users.id);
+```
+
+0行だったときは、登録の失敗ではなく、同じメールアドレスが別の人に割り当て直された可能性がある。行を消すと元の人の記録も失われるので、消さずに対応を考える。

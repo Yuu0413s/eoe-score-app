@@ -1,8 +1,10 @@
-import { Hono } from "hono";
+import { createDb } from "@eoe-score/db";
+import { createApp } from "./app";
+import { createAuth } from "./auth";
+import { validateEnv } from "./env";
 
-// Web と同じドメインで /api/* だけをこの Worker に振り分けるので、ルートは /api から始める
-const app = new Hono().basePath("/api");
-
-app.get("/health", (c) => c.json({ status: "ok" }));
-
-export default app;
+export default createApp((unvalidatedEnv) => {
+  const env = validateEnv(unvalidatedEnv);
+  const db = createDb(env.DATABASE_URL);
+  return { db, auth: createAuth(db, env) };
+});
