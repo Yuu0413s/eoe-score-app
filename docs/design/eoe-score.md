@@ -191,6 +191,7 @@ eoe-score/
 ├── apps/
 │   ├── web/                 Web（PWA。Vite + React）
 │   │   └── src/routes/
+│   │       ├── LoginPage        ログイン
 │   │       ├── ConsentPage      参加の同意
 │   │       ├── PairingPage      Mac アプリの連携
 │   │       ├── PlanPage         今日の計画
@@ -217,14 +218,14 @@ eoe-score/
 
 技術:
 
-| レイヤ     | 技術                                            |
-| ---------- | ----------------------------------------------- |
-| Web        | Vite / React / TypeScript / Tailwind CSS（PWA） |
-| API        | Hono（Cloudflare Workers）                      |
-| DB         | Neon PostgreSQL + Drizzle ORM                   |
-| ログイン   | better-auth（Google）                           |
-| Mac アプリ | Swift（メニューバーアプリ）                     |
-| 通知メール | Resend（環境構築で決定。導入は通知の Issue）    |
+| レイヤ     | 技術                                                                            |
+| ---------- | ------------------------------------------------------------------------------- |
+| Web        | Vite / React / TypeScript / Tailwind CSS / React Router / TanStack Query（PWA） |
+| API        | Hono（Cloudflare Workers）                                                      |
+| DB         | Neon PostgreSQL + Drizzle ORM                                                   |
+| ログイン   | better-auth（Google）                                                           |
+| Mac アプリ | Swift（メニューバーアプリ）                                                     |
+| 通知メール | Resend（環境構築で決定。導入は通知の Issue）                                    |
 
 - Mac アプリを Swift で作る理由: 参加者の PC が基本 Mac なので、Mac の標準の作り方が一番手間が少なく、記録とメニューバーを1つのアプリにまとめられる
 
