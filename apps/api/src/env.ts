@@ -10,6 +10,10 @@ const envNames = [
 
 export type Env = Record<(typeof envNames)[number], string>;
 
+function isHttpUrl(url: string): boolean {
+  return URL.canParse(url) && ["http:", "https:"].includes(new URL(url).protocol);
+}
+
 // better-auth は BETTER_AUTH_SECRET が無くても、公開されている既定の値で動いてしまうことがある
 export function validateEnv(env: Partial<Env>): Env {
   const missingNames = envNames.filter((name) => !env[name]);
@@ -19,6 +23,11 @@ export function validateEnv(env: Partial<Env>): Env {
   const validEnv = env as Env;
   if (!isPostgresUrl(validEnv.DATABASE_URL)) {
     throw new Error("DATABASE_URL の形式が正しくありません");
+  }
+  // better-auth は読めない URL を、そのまま例外のメッセージに入れる。接続文字列を貼り間違えると、
+  // パスワードがログに残るので、渡す前に確かめる
+  if (!isHttpUrl(validEnv.BETTER_AUTH_URL)) {
+    throw new Error("BETTER_AUTH_URL の形式が正しくありません");
   }
   return validEnv;
 }

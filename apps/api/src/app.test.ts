@@ -134,13 +134,18 @@ describe("Google ログイン", () => {
     expect(response.headers.getSetCookie()).toEqual([]);
   });
 
-  test("本人が自分の役割を researcher に変えようとすると、400 で拒否される", async () => {
+  test.each([
+    ["役割", { role: "researcher" }],
+    ["参加者ID", { participantCode: "P999" }],
+    ["同意の日時", { consentedAt: "2020-01-01T00:00:00Z" }],
+  ])("本人が自分の%sを変えようとすると、400 で拒否され、何も変わらない", async (_, change) => {
     const cookie = await loginWithGoogle("first");
+    const usersBeforeChange = await db.select().from(users);
 
-    const response = await post("/api/auth/update-user", { role: "researcher" }, cookie);
+    const response = await post("/api/auth/update-user", change, cookie);
 
     expect(response.status).toBe(400);
-    expect(await (await requestMe(cookie)).json()).toMatchObject({ role: "participant" });
+    expect(await db.select().from(users)).toEqual(usersBeforeChange);
   });
 });
 
@@ -156,6 +161,14 @@ describe("GET /api/me", () => {
       role: "participant",
       hasConsented: false,
     });
+  });
+
+  test("ログアウト後や別の人に古い応答が使われないように、保存を禁止する", async () => {
+    const cookie = await loginWithGoogle("first");
+
+    const response = await requestMe(cookie);
+
+    expect(response.headers.get("cache-control")).toBe("no-store");
   });
 
   test("ログインしていないと、401 を返す", async () => {
@@ -204,6 +217,26 @@ describe("POST /api/consent", () => {
     const cookie = await loginWithGoogle("first");
     const firstConsentedAt = new Date("2026-01-01T00:00:00Z");
     await db.update(users).set({ consentedAt: firstConsentedAt });
+
+    const response = await post("/api/consent", {}, cookie);
+
+    expect(response.status).toBe(200);
+    const [user] = await db.select().from(users);
+    expect(user?.consentedAt).toEqual(firstConsentedAt);
+  });
+
+  test("ログインの確認のあとに別のリクエストが先に同意を記録しても、最初の日時が変わらない", async () => {
+    const cookie = await loginWithGoogle("first");
+    const firstConsentedAt = new Date("2026-01-01T00:00:00Z");
+    // 同時に2件送るだけでは割り込みの順番が決まらず、確認と更新を分けた実装でも通ってしまう
+    const auth = createAuth(db, env);
+    const loadSession = auth.api.getSession;
+    spyOn(auth.api, "getSession").mockImplementation((async (input: never) => {
+      const session = await loadSession(input);
+      await db.update(users).set({ consentedAt: firstConsentedAt });
+      return session;
+    }) as unknown as typeof loadSession);
+    app = createApp(() => ({ db, auth }));
 
     const response = await post("/api/consent", {}, cookie);
 

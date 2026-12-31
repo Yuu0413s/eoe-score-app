@@ -9,6 +9,15 @@ const env = {
   GOOGLE_CLIENT_SECRET: "client-secret",
 };
 
+function extractErrorMessage(invalidEnv: typeof env): string {
+  try {
+    validateEnv(invalidEnv);
+  } catch (error) {
+    return String(error);
+  }
+  return "例外が投げられませんでした";
+}
+
 test("すべてそろっていると、そのまま返す", () => {
   expect(validateEnv(env)).toEqual(env);
 });
@@ -26,13 +35,19 @@ test.each([
   ["ホスト名に \\ が混ざったもの", "postgresql://owner:PASSWORD@exa\\mple.com/db"],
   ["別の種類の URL", "https://owner:PASSWORD@example.com/db"],
 ])("DATABASE_URL の形式が誤っていると、値を含まない例外を投げる: %s", (_, databaseUrl) => {
-  let message = "";
-  try {
-    validateEnv({ ...env, DATABASE_URL: databaseUrl });
-  } catch (error) {
-    message = String(error);
-  }
+  const message = extractErrorMessage({ ...env, DATABASE_URL: databaseUrl });
 
   expect(message).toContain("DATABASE_URL の形式が正しくありません");
   expect(message).not.toContain("PASS");
+});
+
+test.each([
+  ["接続文字列を貼り間違えたもの", "postgresql://owner:PASSWORD@example.com/db"],
+  ["URL として読めないもの", "postgresql://owner:PASS#WORD@example.com/db"],
+  ["http:// を付け忘れたもの", "localhost:5173"],
+])("BETTER_AUTH_URL の形式が誤っていると、値を含まない例外を投げる: %s", (_, authUrl) => {
+  const message = extractErrorMessage({ ...env, BETTER_AUTH_URL: authUrl });
+
+  expect(message).toContain("BETTER_AUTH_URL の形式が正しくありません");
+  expect(message).not.toContain(authUrl);
 });

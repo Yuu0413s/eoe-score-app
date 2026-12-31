@@ -25,6 +25,8 @@ type MeResponse = Omit<CurrentUser, "id">;
 type ErrorResponse = { code: string; message: string };
 
 const requireUser = createMiddleware<AppEnv>(async (c, next) => {
+  // 応答が途中で保存されると、ログアウトしたあとや別の人に、前の人の情報が返るおそれがある
+  c.header("cache-control", "no-store");
   const { headers, response: session } = await c.var.auth.api.getSession({
     headers: c.req.raw.headers,
     returnHeaders: true,
