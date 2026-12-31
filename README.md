@@ -38,8 +38,15 @@ const response = await fetch("/api/auth/sign-in/social", {
   headers: { "content-type": "application/json" },
   body: JSON.stringify({ provider: "google", callbackURL: "/" }),
 });
-location.href = (await response.json()).url;
+const result = await response.json();
+if (response.ok && result.url) {
+  location.href = result.url;
+} else {
+  console.error(response.status, result);
+}
 ```
+
+移らずにエラーが出たときは、API の開発サーバーのログを見る。環境変数が足りないときは、その名前が出ている。
 
 戻ってきたら http://localhost:5173/api/me を開く。自分の参加者ID（`participantCode`）・役割・同意の有無が出る。
 
@@ -54,15 +61,20 @@ bun run format
 
 ## 研究者の役割を付ける
 
-新しく登録した人の役割は、全員 `participant`（参加者）になる。研究者にする人には、先に一度ログインして `/api/me` を開き、自分の参加者IDを確かめてもらう。そのあと、Neon の画面で次の SQL を実行する。
+新しく登録した人の役割は、全員 `participant`（参加者）になる。研究者にする人には、先に一度ログインして `/api/me` を開き、自分の参加者IDを確かめてもらう。そのあと、Neon の画面で次の SQL を実行し、名前が本人のものか、役割が `participant` かを確かめる。
+
+```sql
+select id, participant_code, name, email, role from users
+where participant_code = 'P…';
+```
+
+確かめた行の `id` を写して、役割を変える。参加者IDをもう一度打つと、打ち間違えて別の人の役割を変えるおそれがある。
 
 ```sql
 update users set role = 'researcher'
-where participant_code = 'P…'
-returning participant_code, name, email;
+where id = '…' and role = 'participant'
+returning participant_code, name, role;
 ```
-
-出てきた1行の名前が、本人のものかを確かめる。違ったら、同じ参加者IDの役割を `participant` に戻す。
 
 メールアドレスでは指定しない。Google のメールアドレスが変わっても `users` のものは登録したときのままなので、そのアドレスを前に使っていた別の人を、研究者にするおそれがある。
 
