@@ -24,6 +24,12 @@ const queryClient = new QueryClient({
   },
 });
 
+// ブラウザの「戻る」は、前のページを画面とメモリごと復元することがある（bfcache）。
+// そのまま使うと、ログアウトした人の情報が見える
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) window.location.reload();
+});
+
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

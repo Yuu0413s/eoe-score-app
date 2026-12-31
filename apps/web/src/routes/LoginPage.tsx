@@ -35,6 +35,9 @@ export function LoginPage() {
     mutationFn: () => startGoogleLogin(buildReturnPath(pathname, search)),
   });
 
+  // 成功してから Google の画面が出るまでにもう一度押すと、照合用の Cookie が上書きされ、ログインに失敗する
+  const isLeavingForGoogle = login.isPending || login.isSuccess;
+
   return (
     <main className="page">
       <h1 className="font-semibold text-title">eoe-score</h1>
@@ -56,7 +59,7 @@ export function LoginPage() {
       <button
         type="button"
         className="button-primary mt-8"
-        disabled={login.isPending}
+        disabled={isLeavingForGoogle}
         onClick={() => login.mutate()}
       >
         Google でログイン

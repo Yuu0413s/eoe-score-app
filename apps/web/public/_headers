@@ -1,0 +1,4 @@
+# 同じドメインの別のサイトが同意の画面を枠に入れると、気づかれずに同意のボタンを押させられる
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
