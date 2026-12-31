@@ -1,6 +1,7 @@
 // Neon につながるかを確かめる。どの DB につないだかが分かるように、ホスト名を出す
 // （パスワードを含む接続文字列そのものは出さない）
 import { neon } from "@neondatabase/serverless";
+import { isPostgresUrl } from "../src/client";
 
 // アプリは DATABASE_URL、マイグレーションは DATABASE_URL_UNPOOLED を使う。
 // 片方だけ別のブランチを指していると、気づかないまま別の DB を変えてしまうので、両方を確かめる
@@ -8,6 +9,11 @@ async function checkConnection(name: string): Promise<string> {
   const databaseUrl = process.env[name];
   if (!databaseUrl) {
     throw new Error(`${name} が設定されていません。リポジトリのルートの .env を確認してください。`);
+  }
+  if (!isPostgresUrl(databaseUrl)) {
+    throw new Error(
+      `${name} の形式が正しくありません。リポジトリのルートの .env を確認してください。`,
+    );
   }
 
   const host = new URL(databaseUrl).host;
