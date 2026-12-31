@@ -8,9 +8,7 @@
 ## 技術スタック
 
 - ランタイム: Bun 1.3.14（bun workspaces のモノレポ）
-- Web: Vite / React / TypeScript / Tailwind CSS（PWA は vite-plugin-pwa）→ Cloudflare Workers（静的ファイルの配信）
-  - 画面の切り替え: TanStack Router（ルートはコードで書く。`apps/web/src/router.tsx`）
-  - API の呼び出し: TanStack Query + fetch（`apps/web/src/lib/api.ts`）。ログインとログアウトだけ better-auth のクライアント
+- Web: Vite / React / TypeScript / Tailwind CSS（PWA）→ Cloudflare Workers（静的ファイルの配信）
 - API: Hono → Cloudflare Workers
 - Mac アプリ: Swift（中身は未着手）
 - DB: Neon PostgreSQL + Drizzle ORM
@@ -59,5 +57,4 @@ eoe-score/
 - Drizzle の列名の変換（`casing: "snake_case"`）は、`packages/db` の `drizzle.config.ts`・`src/client.ts`・`src/testing.ts` の3か所にある。変えるときは3か所をそろえる
 - リリースは `v*` のタグを push すると、GitHub がリリースノートを作る。PR に付けたラベル（`enhancement` / `bug` / `chore`）で分類される
 - 自動デプロイは未設定（#3 で足す）
-- 画面の見た目の決めごと（強調色・フォント・文字サイズ・余白・角丸）は `apps/web/src/index.css` の先頭にある。UI を書くときは、そこにない値を足さない
 - （ほかは未定。開発しながら追記する）
