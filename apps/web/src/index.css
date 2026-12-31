@@ -1,1 +1,43 @@
 @import "tailwindcss";
+
+/*
+ * 見た目の決めごと（ai-kan-keshi-design）。ここにない値は使わない
+ * - 強調色: 藍色 #1E3A8A。主なボタンなど、いちばん押してほしい場所にだけ使う
+ * - フォント: 端末の標準フォント（読み込みがなく、オフラインでも同じ見た目）。数字は桁をそろえる
+ * - 文字サイズ: 12 / 14 / 16 / 20 / 28（text-xs / sm / base / xl / title）
+ * - 余白: 4 の倍数の 4 / 8 / 12 / 16 / 24 / 32 / 48（Tailwind の 1 / 2 / 3 / 4 / 6 / 8 / 12）
+ * - 角丸: 4px（rounded）
+ * - 面は白と薄いグレー、区切りは 1px の線。影とグラデーションは使わない
+ */
+@theme {
+  /* 幅 360px 未満の小さなスマホ（max-xs:） */
+  --breakpoint-xs: 22.5rem;
+
+  --color-accent: #1e3a8a;
+  --color-accent-strong: #172554;
+
+  --font-sans:
+    system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic UI", Meiryo, sans-serif;
+
+  /* 本文は行間 1.8、見出しは 1.4 */
+  --text-xs--line-height: 1.8;
+  --text-sm--line-height: 1.8;
+  --text-base--line-height: 1.8;
+  --text-xl--line-height: 1.4;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.4;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-base text-neutral-900 antialiased;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* キーボードで操作したときに、今どこにいるかが見えるようにする */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}

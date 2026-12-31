@@ -28,27 +28,16 @@ bun run dev:web
 
 Web は http://localhost:5173 、API は http://localhost:8787/api/health で開ける。
 
-### ログインする（画面ができるまで）
+### ログインする
 
-ログインの画面はまだない（#2 で作る）。それまでは、http://localhost:5173 を開き、ブラウザの開発者ツールのコンソールで次を実行する。Google のログイン画面に移る。
+http://localhost:5173 を開くと、ログインの画面が出る。「Google でログイン」を押すと、Google のログイン画面に移る。
 
-```js
-const response = await fetch("/api/auth/sign-in/social", {
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({ provider: "google", callbackURL: "/" }),
-});
-const loginStart = await response.json();
-if (response.ok && loginStart.url) {
-  location.href = loginStart.url;
-} else {
-  console.error(response.status, loginStart);
-}
-```
+- 初めてログインした人には、参加の説明の画面が出る。「同意して始める」を押すと、次の画面に進む
+- 右上の「ログアウト」で、ログアウトできる
 
-移らずにエラーが出たときは、API の開発サーバーのログを見る。環境変数が足りないときは、その名前が出ている。
+Google に移らずにエラーが出たときは、API の開発サーバーのログを見る。環境変数が足りないときは、その名前が出ている。
 
-戻ってきたら http://localhost:5173/api/me を開く。自分の参加者ID（`participantCode`）・役割・同意の有無が出る。
+自分の参加者ID は、画面の右上に出る。http://localhost:5173/api/me を開くと、参加者ID（`participantCode`）・役割・同意の有無を JSON で確かめられる。
 
 ## よく使うコマンド
 
@@ -61,7 +50,7 @@ bun run format
 
 ## 研究者の役割を付ける
 
-新しく登録した人の役割は、全員 `participant`（参加者）になる。研究者にする人には、先に一度ログインして `/api/me` を開き、自分の参加者IDを確かめてもらう。そのあと、Neon の画面で次の SQL を実行し、名前が本人のものか、役割が `participant` かを確かめる。
+新しく登録した人の役割は、全員 `participant`（参加者）になる。研究者にする人には、先に一度ログインして、画面の右上に出る自分の参加者IDを確かめてもらう。そのあと、Neon の画面で次の SQL を実行し、名前が本人のものか、役割が `participant` かを確かめる。
 
 ```sql
 select id, participant_code, name, email, role from users
