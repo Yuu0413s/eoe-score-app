@@ -25,9 +25,12 @@ const queryClient = new QueryClient({
 });
 
 // ブラウザの「戻る」は、前のページを画面とメモリごと復元することがある（bfcache）。
-// そのまま使うと、ログアウトした人の情報が見える
+// そのまま使うと、ログアウトした人の情報が見える。Google の画面から戻った人は、ログインのボタンを押せないまま残る
 window.addEventListener("pageshow", (event) => {
-  if (event.persisted) window.location.reload();
+  if (!event.persisted) return;
+  // 読み込み直しの応答が届くまでは、復元された画面が残る
+  rootElement.hidden = true;
+  window.location.reload();
 });
 
 createRoot(rootElement).render(
