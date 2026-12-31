@@ -316,7 +316,7 @@ erDiagram
 
 ## 7. Drizzle のスキーマの下書き
 
-実装のときの叩き台。Drizzle と better-auth の書き方は版で変わることがあるので、環境構築のときに確かめる（不確か）。
+実装のときの叩き台。`users` と better-auth の表（`sessions`・`accounts`・`verifications`）は実装済みなので、`packages/db/src/schema.ts` を見る。
 
 ```ts
 import { sql } from "drizzle-orm";
@@ -354,13 +354,13 @@ export const segmentSource = pgEnum("segment_source", ["candidate", "candidate_e
 
 export const participantCodeSequence = pgSequence("participant_code_seq");
 
-// better-auth の表。better-auth が要る列（name, email など）は CLI が作るものに合わせる
+// better-auth の列と、sessions・accounts・verifications は packages/db/src/schema.ts にある
 export const users = pgTable("users", {
   id: uuid().primaryKey().defaultRandom(),
   // …better-auth の列…
   participantCode: text()
     .notNull()
-    .unique()
+    .unique("users_participant_code_unique")
     .default(sql`'P' || lpad(nextval('participant_code_seq')::text, 3, '0')`),
   role: userRole().notNull().default("participant"),
   consentedAt: timestamptz(),
@@ -382,7 +382,7 @@ export const devices = pgTable(
     userId: uuid()
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
-    keyHash: text().notNull().unique(),
+    keyHash: text().notNull().unique("devices_key_hash_unique"),
     revokedAt: timestamptz(),
     createdAt: timestamptz().notNull().defaultNow(),
   },
@@ -478,7 +478,7 @@ export const results = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     planId: uuid()
       .notNull()
-      .unique()
+      .unique("results_plan_id_unique")
       .references(() => plans.id, { onDelete: "cascade" }),
     isSkipped: boolean().notNull().default(false),
     firstConfirmedAt: timestamptz().notNull(),
@@ -559,9 +559,9 @@ export const candidates = pgTable(
 
 DB設計の会話で聞かずに置いたもの。実装の前に確かめる。
 
-| 点                                                                                   | いまの案                                       | 理由                                                                                    |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 連携コードの有効期限                                                                 | 発行から10分                                   | Claude の仮の値                                                                         |
-| 連携を消したときの `pairing_codes.device_id`                                         | SET NULL（コードの行は残し、つながりだけ外す） | 撤回の手順で連携を消すときに、コードの行が邪魔をしないようにするため                    |
-| `activities` と `candidates` の「終わりは始まりより後」の制約                        | 付けていない                                   | `result_segments` にだけ付けると決めた。Mac が長さ0の記録を送るかどうかが分からないため |
-| better-auth の表を複数形にする設定（`usePlural`）と、`users.id` を `uuid` にできるか | 複数形・`uuid` の前提で書いた                  | better-auth の設定でどこまで変えられるかは、環境構築のときに確かめる（不確か）          |
+| 点                                                                                   | いまの案                                             | 理由                                                                                    |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 連携コードの有効期限                                                                 | 発行から10分                                         | Claude の仮の値                                                                         |
+| 連携を消したときの `pairing_codes.device_id`                                         | SET NULL（コードの行は残し、つながりだけ外す）       | 撤回の手順で連携を消すときに、コードの行が邪魔をしないようにするため                    |
+| `activities` と `candidates` の「終わりは始まりより後」の制約                        | 付けていない                                         | `result_segments` にだけ付けると決めた。Mac が長さ0の記録を送るかどうかが分からないため |
+| better-auth の表を複数形にする設定（`usePlural`）と、`users.id` を `uuid` にできるか | 複数形・`uuid` にできる（better-auth 1.7.32 で確認） | 実装のときに、設定で変えられることを確かめた                                            |

@@ -2,7 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "eoe-score-web",
   "compatibility_date": "2026-12-01",
-  "observability": { "enabled": true },
+  // 呼び出しログには、リクエストの URL とヘッダー（IP アドレスを含む）が残るので止める
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
 
   // /api/* は API の Worker の routes（より細かいパターン）が受け取る
   "routes": [{ "pattern": "eoe-score.yuu0413.com/*", "zone_name": "yuu0413.com" }],
