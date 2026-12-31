@@ -5,6 +5,8 @@
   --font-sans: "Hiragino Sans", "Noto Sans JP", sans-serif;
 
   --color-*: initial;
+  /* public/icon.svg の地の色と同じ。変えるときは両方をそろえ、public で PNG を作り直す（macOS。512 も同じ）:
+     sips -s format png -z 192 192 icon.svg --out icon-192.png */
   --color-accent: #17594a;
   --color-accent-pressed: #114538;
   /* 背景の色は public/manifest.webmanifest と index.html の theme-color にもある。変えるときは3か所をそろえる */

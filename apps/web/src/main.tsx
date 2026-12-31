@@ -17,6 +17,7 @@ const queryClient = new QueryClient({
       networkMode: "always",
       retry: 1,
       refetchOnWindowFocus: true,
+      // networkMode が "always" だと、既定が false に変わる
       refetchOnReconnect: true,
     },
     mutations: { networkMode: "always", retry: false },

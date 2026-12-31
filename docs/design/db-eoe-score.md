@@ -281,7 +281,7 @@ erDiagram
 | `devices`      | `pairing_codes.device_id`                                  | SET NULL | （未確認。下の「確認が要る点」）                     |
 
 - ふだんの画面からは行を消さない。計画は論理削除（`deleted_at`）、連携は取り消し（`revoked_at`）
-- 行が本当に消えるのは、参加者が参加を撤回してデータの削除を求めたときだけ。研究者が `plans` → `devices` → `daily_reviews` → `users` の順に消す
+- 行が本当に消えるのは、参加を撤回した人か、ログインしたあとに同意しなかった人が、データの削除を求めたときだけ。研究者が `plans` → `devices` → `daily_reviews` → `users` の順に消す
 
 ## 5. インデックス
 

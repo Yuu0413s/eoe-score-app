@@ -68,7 +68,7 @@ returning participant_code, name, role;
 
 ## ログインできない人を直す
 
-`error=account_not_linked` でログインできないときは、登録が途中で失敗し、`users` の行だけが残っている可能性がある。Neon の画面で次の SQL を実行し、もう一度ログインしてもらう。参加者IDは新しい番号になる。
+ログイン画面に「このアカウントではログインできません。研究者に連絡してください。」と出るとき（URL に `error=account_not_linked` が付く）は、登録が途中で失敗し、`users` の行だけが残っている可能性がある。Neon の画面で次の SQL を実行し、もう一度ログインしてもらう。参加者IDは新しい番号になる。
 
 ```sql
 delete from users

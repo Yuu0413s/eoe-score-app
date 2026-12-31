@@ -35,7 +35,8 @@ export function ConsentPage() {
       <p className="mt-4">記録するものと使い方を読み、同意できる場合だけ始めてください。</p>
       <ConsentSection heading="記録するもの">
         <ul className={listClassName}>
-          <li>Google アカウントの名前、メールアドレス、プロフィール画像の URL</li>
+          <li>Google アカウントの名前、メールアドレス、プロフィール画像の URL、アカウントの ID</li>
+          <li>ログインのために Google から受け取る情報（トークン）</li>
           <li>ログインと同意をした日時、ログインに使ったブラウザと OS の種類</li>
           <li>計画（タスク名、カテゴリ、予定開始時刻、予定時間、入力した日時）</li>
           <li>
@@ -43,7 +44,11 @@ export function ConsentPage() {
             の記録（使っているアプリの名前、ウィンドウ名、開始と終了の時刻、操作していない時間、一時停止中か）
           </li>
           <li>実績（作業した時間、未実施か、確定した日時、任意の☆評価と理由）</li>
+          <li>夜の確認を済ませた日と日時</li>
         </ul>
+        <p className="mt-3">
+          アカウントの情報は、ログインした時点で保存しています。同意しない場合も、研究者に申し出ると消します。
+        </p>
       </ConsentSection>
       <ConsentSection heading="使い方">
         <ul className={listClassName}>
@@ -52,6 +57,7 @@ export function ConsentPage() {
           <li>
             ウィンドウ名は、本人の夜の確認にだけ使います。確認を済ませたとき、または7日たったときに消します。
           </li>
+          <li>画面で消した計画も、データとしては残ります。</li>
         </ul>
       </ConsentSection>
       <ConsentSection heading="研究者が見るもの">
@@ -59,6 +65,7 @@ export function ConsentPage() {
           <li>
             研究者が分析のために取り出すデータには、参加者IDだけを付けます。名前、メールアドレス、ウィンドウ名は含めません。
           </li>
+          <li>研究者は、夜の確認を済ませた日数と、Mac からの記録が届いているかを見ます。</li>
           <li>名前とメールアドレスは、ログイン、連絡、登録の管理に使います。</li>
           <li>タスク名と理由には、名前など個人が分かることを書かないでください。</li>
         </ul>
