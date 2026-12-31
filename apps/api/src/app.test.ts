@@ -120,6 +120,39 @@ describe("Google ログイン", () => {
     expect(await db.select().from(accounts)).toHaveLength(1);
   });
 
+  test.each([
+    ["見つからない", "?code=code&state=unknown"],
+    ["URL に無い", "?code=code"],
+  ])(
+    "ログインの途中の記録が%sまま Google から戻ると、エラーを付けて Web の / に戻す",
+    async (_, query) => {
+      const response = await app.request(`${origin}/api/auth/callback/google${query}`);
+
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toStartWith("/?error=");
+    },
+  );
+
+  test("ログインを始めると、Google のアカウントを選ぶ画面を出す指定が付く", async () => {
+    const response = await post("/api/auth/sign-in/social", { provider: "google" });
+
+    const { url } = (await response.json()) as { url: string };
+    expect(new URL(url).searchParams.get("prompt")).toBe("select_account");
+  });
+
+  test("Google から戻る途中で DB のエラーが起きると、ログに残し、エラーを付けて Web の / に戻す", async () => {
+    const errorSpy = spyOn(console, "error").mockImplementation(() => {});
+    await db.execute(sql`alter table sessions rename to renamed_sessions`);
+
+    const response = await requestGoogleLogin("first", "google-first");
+    const loggedCount = errorSpy.mock.calls.length;
+    errorSpy.mockRestore();
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("/?error=internal_server_error");
+    expect(loggedCount).toBeGreaterThan(0);
+  });
+
   test("DB に残っている ID トークンを直接送っても、404 になりログインできない", async () => {
     await loginWithGoogle("first");
     const [account] = await db.select().from(accounts);

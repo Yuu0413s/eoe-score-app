@@ -19,6 +19,8 @@ export function createAuth(db: Db, env: AuthEnv) {
         clientSecret: env.GOOGLE_CLIENT_SECRET,
         // ID トークンは accounts に暗号化されずに残る。既定では、それを直接送るだけで本人としてログインできる
         disableIdTokenSignIn: true,
+        // 既定では、Google のアカウントが1つだけのブラウザで、ログアウトしても別の人に替われない
+        prompt: "select_account",
       },
     },
     user: {
@@ -39,7 +41,8 @@ export function createAuth(db: Db, env: AuthEnv) {
       ipAddress: { disableIpTracking: true },
     },
     // 既定では、better-auth の内部のルーターが例外を console.error に直接渡し、logger を通らない
-    onAPIError: { throw: true },
+    // errorURL が無いと、ログインの途中の記録が見つからないときに、better-auth の英語の画面が出る
+    onAPIError: { throw: true, errorURL: "/" },
     logger: {
       log: (level, message, ...details) =>
         console[level](toLoggableError(message), ...details.map(toLoggableError)),
