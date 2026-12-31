@@ -53,4 +53,5 @@ test.each([
 
   expect(message).toContain("BETTER_AUTH_URL の形式が正しくありません");
   expect(message).not.toContain(authUrl);
+  expect(message).not.toContain("PASS");
 });

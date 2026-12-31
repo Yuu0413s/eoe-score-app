@@ -38,11 +38,11 @@ const response = await fetch("/api/auth/sign-in/social", {
   headers: { "content-type": "application/json" },
   body: JSON.stringify({ provider: "google", callbackURL: "/" }),
 });
-const result = await response.json();
-if (response.ok && result.url) {
-  location.href = result.url;
+const loginStart = await response.json();
+if (response.ok && loginStart.url) {
+  location.href = loginStart.url;
 } else {
-  console.error(response.status, result);
+  console.error(response.status, loginStart);
 }
 ```
 
