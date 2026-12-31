@@ -20,6 +20,7 @@ type CurrentUser = {
 
 type AppEnv = { Bindings: Env; Variables: Services & { currentUser: CurrentUser } };
 
+// apps/web/src/api/me.ts に同じ形を書き写している。片方だけ変えても型チェックでは見つからない
 type MeResponse = Omit<CurrentUser, "id">;
 
 type ErrorResponse = { code: string; message: string };
@@ -68,6 +69,10 @@ export function createApp(createServices: (env: Env) => Services) {
       );
     }
     console.error(toLoggableError(error));
+    // Google から戻る URL はブラウザが直接開くので、JSON を返すとそのまま画面に出る
+    if (c.req.path.startsWith("/api/auth/callback/")) {
+      return c.redirect("/?error=internal_server_error");
+    }
     return c.json<ErrorResponse>(
       { code: "INTERNAL_SERVER_ERROR", message: "サーバーでエラーが起きました" },
       500,

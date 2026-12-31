@@ -28,27 +28,13 @@ bun run dev:web
 
 Web は http://localhost:5173 、API は http://localhost:8787/api/health で開ける。
 
-### ログインする（画面ができるまで）
+### ログインする
 
-ログインの画面はまだない（#2 で作る）。それまでは、http://localhost:5173 を開き、ブラウザの開発者ツールのコンソールで次を実行する。Google のログイン画面に移る。
+http://localhost:5173 を開き、「Google でログイン」を押す。はじめてログインしたときは、参加の同意の画面が出る。
 
-```js
-const response = await fetch("/api/auth/sign-in/social", {
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({ provider: "google", callbackURL: "/" }),
-});
-const loginStart = await response.json();
-if (response.ok && loginStart.url) {
-  location.href = loginStart.url;
-} else {
-  console.error(response.status, loginStart);
-}
-```
+ログインできないときは、API の開発サーバーのログを見る。環境変数が足りないときは、その名前が出ている。
 
-移らずにエラーが出たときは、API の開発サーバーのログを見る。環境変数が足りないときは、その名前が出ている。
-
-戻ってきたら http://localhost:5173/api/me を開く。自分の参加者ID（`participantCode`）・役割・同意の有無が出る。
+http://localhost:5173/api/me を開くと、自分の参加者ID（`participantCode`）・役割・同意の有無が出る。
 
 ## よく使うコマンド
 
@@ -61,7 +47,7 @@ bun run format
 
 ## 研究者の役割を付ける
 
-新しく登録した人の役割は、全員 `participant`（参加者）になる。研究者にする人には、先に一度ログインして `/api/me` を開き、自分の参加者IDを確かめてもらう。そのあと、Neon の画面で次の SQL を実行し、名前が本人のものか、役割が `participant` かを確かめる。
+新しく登録した人の役割は、全員 `participant`（参加者）になる。研究者にする人には、先に一度ログインして、自分の参加者IDを確かめてもらう。参加者IDは、同意のあとの画面か `/api/me` で見られる。そのあと、Neon の画面で次の SQL を実行し、名前が本人のものか、役割が `participant` かを確かめる。
 
 ```sql
 select id, participant_code, name, email, role from users
@@ -82,7 +68,7 @@ returning participant_code, name, role;
 
 ## ログインできない人を直す
 
-`error=account_not_linked` でログインできないときは、登録が途中で失敗し、`users` の行だけが残っている可能性がある。Neon の画面で次の SQL を実行し、もう一度ログインしてもらう。参加者IDは新しい番号になる。
+ログイン画面に「このアカウントではログインできません。研究者に連絡してください。」と出るとき（URL に `error=account_not_linked` が付く）は、登録が途中で失敗し、`users` の行だけが残っている可能性がある。Neon の画面で次の SQL を実行し、もう一度ログインしてもらう。参加者IDは新しい番号になる。
 
 ```sql
 delete from users

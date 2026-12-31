@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>eoe-score</title>
+  <rect width="512" height="512" fill="#17594a"/>
+  <rect x="128" y="172" width="176" height="64" rx="8" fill="#a9c7be"/>
+  <rect x="128" y="276" width="256" height="64" rx="8" fill="#ffffff"/>
+</svg>

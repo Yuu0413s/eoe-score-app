@@ -8,7 +8,7 @@
 ## 技術スタック
 
 - ランタイム: Bun 1.3.14（bun workspaces のモノレポ）
-- Web: Vite / React / TypeScript / Tailwind CSS（PWA）→ Cloudflare Workers（静的ファイルの配信）
+- Web: Vite / React / TypeScript / Tailwind CSS / React Router / TanStack Query（PWA）→ Cloudflare Workers（静的ファイルの配信）
 - API: Hono → Cloudflare Workers
 - Mac アプリ: Swift（中身は未着手）
 - DB: Neon PostgreSQL + Drizzle ORM
