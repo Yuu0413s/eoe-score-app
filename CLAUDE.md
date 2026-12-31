@@ -51,10 +51,10 @@ eoe-score/
 ## このプロジェクト固有のルール
 
 - ベースブランチは `main`（本格的に使い始める前に、`develop` を分けるかを見直す）
-- 秘密情報はリポジトリのルートの `.env` に書く（`.env.example` を写す）。手元からは Neon の `dev` ブランチにつなぐ
+- 秘密情報は、`packages/db` のコマンドが使う値をリポジトリのルートの `.env` に、API（`wrangler dev`）が使う値を `apps/api/.dev.vars` に書く（どちらも `.env.example` を見る）。手元からは Neon の `dev` ブランチにつなぐ
 - Neon: プロジェクト `eoe-score`（シンガポール、PostgreSQL 18）。ブランチは `production`（既定）と `dev`。今のプランでは `production` を保護（誤って消さない設定）できないので、`production` につなぐ操作は特に気をつける
 - `packages/db` のコマンドは、シェルの `DATABASE_URL` / `DATABASE_URL_UNPOOLED` を消してから `.env` を読む。シェルに残った値で別の DB を触る事故を防ぐため。新しく DB を触るコマンドを足すときも同じ書き方にそろえる
-- Drizzle の列名の変換（`casing: "snake_case"`）は、`drizzle.config.ts` と `src/client.ts` の2か所にある。片方だけ変えない
+- Drizzle の列名の変換（`casing: "snake_case"`）は、`packages/db` の `drizzle.config.ts`・`src/client.ts`・`src/testing.ts` の3か所にある。変えるときは3か所をそろえる
 - リリースは `v*` のタグを push すると、GitHub がリリースノートを作る。PR に付けたラベル（`enhancement` / `bug` / `chore`）で分類される
-- 自動デプロイは未設定（ログインの Issue で足す）
+- 自動デプロイは未設定（#3 で足す）
 - （ほかは未定。開発しながら追記する）

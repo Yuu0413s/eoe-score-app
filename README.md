@@ -42,7 +42,7 @@ bun run format
 新しく登録した人の役割は、全員 `participant`（参加者）になる。研究者にする人には、先に一度ログインしてもらい、Neon の画面で次の SQL を実行する。
 
 ```sql
-update users set role = 'researcher' where email = '…';
+update users set role = 'researcher' where email = lower('…');
 ```
 
 研究者にも参加者IDが1つ付く。
@@ -53,7 +53,7 @@ update users set role = 'researcher' where email = '…';
 
 ```sql
 delete from users
-where email = '…'
+where email = lower('…')
   and not exists (select 1 from accounts where accounts.user_id = users.id);
 ```
 

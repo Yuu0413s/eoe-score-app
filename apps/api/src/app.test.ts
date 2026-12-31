@@ -34,16 +34,20 @@ const toCookieHeader = (response: Response) =>
     .join("; ");
 
 let db: Db;
+let closeDb: () => Promise<void>;
 let app: ReturnType<typeof createApp>;
 let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, "fetch">>;
 
 beforeEach(async () => {
-  db = await createTestDb();
+  ({ db, close: closeDb } = await createTestDb());
   const auth = createAuth(db, env);
   app = createApp(() => ({ db, auth }));
   fetchSpy = spyOn(globalThis, "fetch");
 });
-afterEach(() => fetchSpy.mockRestore());
+afterEach(async () => {
+  fetchSpy.mockRestore();
+  await closeDb();
+});
 
 const post = (path: string, body: object, cookie = "") =>
   app.request(`${origin}${path}`, {
@@ -116,6 +120,20 @@ describe("Google ログイン", () => {
     expect(await db.select().from(accounts)).toHaveLength(1);
   });
 
+  test("DB に残っている ID トークンを直接送っても、404 になりログインできない", async () => {
+    await loginWithGoogle("first");
+    const [account] = await db.select().from(accounts);
+    expect(account?.idToken).toBeString();
+
+    const response = await post("/api/auth/sign-in/social", {
+      provider: "google",
+      idToken: { token: account?.idToken },
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.headers.getSetCookie()).toEqual([]);
+  });
+
   test("本人が自分の役割を researcher に変えようとすると、400 で拒否される", async () => {
     const cookie = await loginWithGoogle("first");
 
@@ -153,14 +171,16 @@ describe("GET /api/me", () => {
 
 test("ログインから日がたって使うと、期限を延ばした Cookie を返す", async () => {
   const cookie = await loginWithGoogle("first");
-  const dayInMs = 24 * 60 * 60 * 1000;
-  await db.update(sessions).set({ expiresAt: new Date(Date.now() + 3 * dayInMs) });
+  const dayInSeconds = 24 * 60 * 60;
+  // better-auth の既定の有効期間
+  const sessionMaxAgeInSeconds = 7 * dayInSeconds;
+  await db.update(sessions).set({ expiresAt: new Date(Date.now() + 3 * dayInSeconds * 1000) });
 
   const response = await requestMe(cookie);
 
   const [refreshedCookie] = response.headers.getSetCookie();
   expect(refreshedCookie).toStartWith("better-auth.session_token=");
-  expect(refreshedCookie).toContain("Max-Age=604800");
+  expect(refreshedCookie).toContain(`Max-Age=${sessionMaxAgeInSeconds}`);
 });
 
 describe("POST /api/consent", () => {

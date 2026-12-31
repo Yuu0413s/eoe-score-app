@@ -17,13 +17,15 @@ export function createAuth(db: Db, env: AuthEnv) {
       google: {
         clientId: env.GOOGLE_CLIENT_ID,
         clientSecret: env.GOOGLE_CLIENT_SECRET,
+        // ID トークンは accounts に暗号化されずに残る。既定では、それを直接送るだけで本人としてログインできる
+        disableIdTokenSignIn: true,
       },
     },
     user: {
       // input: false を外すと、本人が POST /api/auth/update-user で役割や参加者IDを書き換えられる
       additionalFields: {
         participantCode: { type: "string", required: false, input: false },
-        role: { type: ["participant", "researcher"], required: false, input: false },
+        role: { type: schema.userRole.enumValues, required: false, input: false },
         consentedAt: { type: "date", required: false, input: false },
       },
     },

@@ -14,7 +14,7 @@ type Services = { db: Db; auth: Auth };
 type CurrentUser = {
   id: string;
   participantCode: string;
-  role: "participant" | "researcher";
+  role: (typeof users.$inferSelect)["role"];
   hasConsented: boolean;
 };
 
@@ -51,6 +51,7 @@ function toMeResponse({ participantCode, role, hasConsented }: CurrentUser): MeR
 }
 
 export function createApp(createServices: (env: Env) => Services) {
+  // Web と同じドメインで /api/* だけをこの Worker に振り分けるので、ルートは /api から始める
   const app = new Hono<AppEnv>().basePath("/api");
 
   app.notFound((c) =>
@@ -84,7 +85,8 @@ export function createApp(createServices: (env: Env) => Services) {
   app.on(["GET", "POST"], "/auth/*", (c) => c.var.auth.handler(c.req.raw));
 
   // Cookie は同じドメインの別のサイトからのリクエストにも付くので、書き込みは送信元を確かめる。
-  // /auth/* は better-auth が自分で確かめるので、これより前に置く
+  // /auth/* は better-auth が自分で確かめるので、これより前に置く。
+  // csrf() は JSON のリクエストを確かめない（ブラウザが送る前に止める前提）。CORS を許可するときは、ここも見直す
   app.use(csrf());
 
   app.get("/me", requireUser, (c) => c.json(toMeResponse(c.var.currentUser)));

@@ -382,7 +382,7 @@ export const devices = pgTable(
     userId: uuid()
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
-    keyHash: text().notNull().unique(),
+    keyHash: text().notNull().unique("devices_key_hash_unique"),
     revokedAt: timestamptz(),
     createdAt: timestamptz().notNull().defaultNow(),
   },
@@ -478,7 +478,7 @@ export const results = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     planId: uuid()
       .notNull()
-      .unique()
+      .unique("results_plan_id_unique")
       .references(() => plans.id, { onDelete: "cascade" }),
     isSkipped: boolean().notNull().default(false),
     firstConfirmedAt: timestamptz().notNull(),
