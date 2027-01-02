@@ -4,7 +4,8 @@
   "type": "module",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "e2e"
   ],
   "scripts": {
     "dev:api": "bun run --filter @eoe-score/api dev",
@@ -14,6 +15,7 @@
     "format:check": "biome format .",
     "typecheck": "bun run --filter '*' typecheck",
     "test": "bun test apps/api packages",
+    "test:e2e": "bun run --filter @eoe-score/e2e test:e2e",
     "build": "bun run --filter '*' build",
     "db:generate": "bun run --filter @eoe-score/db generate",
     "db:migrate": "bun run --filter @eoe-score/db migrate",

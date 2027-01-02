@@ -22,3 +22,7 @@ dist/
 
 # neonctl のコンテキストファイル
 .neon
+
+# Playwright の結果
+test-results/
+playwright-report/
