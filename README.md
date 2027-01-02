@@ -40,6 +40,7 @@ http://localhost:5173/api/me を開くと、自分の参加者ID（`participantC
 
 ```sh
 bun run test
+bun run test:e2e       # dev:api と dev:web を止めてから
 bun run typecheck
 bun run lint
 bun run format
