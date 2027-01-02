@@ -46,4 +46,5 @@ const { db } = await createTestDb();
 const auth = createAuth(db, env);
 const app = createApp(() => ({ db, auth }));
 
-Bun.serve({ port: API_PORT, fetch: app.fetch });
+// 既定ではほかの端末からもつながるので、この端末の中だけに絞る
+Bun.serve({ hostname: "localhost", port: API_PORT, fetch: app.fetch });

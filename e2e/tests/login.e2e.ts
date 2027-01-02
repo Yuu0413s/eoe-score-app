@@ -1,15 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 
-// 本物の Google の画面は開かず、「アカウントを選んだあと」の戻り先へすぐに移す
+// 本物の Google の画面は開かず、「アカウントを選んだあと」の戻り先へすぐに移す。
+// 戻り先を決め打ちにすると、アプリが間違った戻り先を Google に伝えていても気づけない
 async function stubGoogleLogin(page: Page) {
   await page.route("https://accounts.google.com/**", async (route) => {
-    const state = new URL(route.request().url()).searchParams.get("state");
-    if (!state) throw new Error("state がありません");
+    const authorizeParams = new URL(route.request().url()).searchParams;
+    const redirectUri = authorizeParams.get("redirect_uri");
+    const state = authorizeParams.get("state");
+    if (!redirectUri || !state) throw new Error("redirect_uri か state がありません");
     const callbackParams = new URLSearchParams({ code: `e2e-${randomUUID()}`, state });
     await route.fulfill({
       contentType: "text/html",
-      body: `<script>location.replace("http://localhost:5173/api/auth/callback/google?${callbackParams}")</script>`,
+      body: `<script>location.replace("${redirectUri}?${callbackParams}")</script>`,
     });
   });
 }

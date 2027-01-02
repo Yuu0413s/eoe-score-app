@@ -12,6 +12,7 @@ bun install
 cp .env.example .env   # 値は Neon の画面から写す
 bun run db:check-connection   # dev ブランチのホスト名と、2つの database= が同じことを確かめる
 bun run db:migrate
+bun run --cwd e2e playwright install chromium   # E2E テストで使うブラウザ
 ```
 
 次に、Google の OAuth クライアント（Google ログインを使うための登録）を作る。画面の名前や並びは変わることがある。

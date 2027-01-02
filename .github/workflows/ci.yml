@@ -129,8 +129,18 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # --only-shell: 画面を出さないテストでは使わない、通常の Chromium の取得を省く
       - name: Install browser
-        run: bun run --cwd e2e playwright install --with-deps chromium
+        run: bun run --cwd e2e playwright install --with-deps --only-shell chromium
 
       - name: E2E test
         run: bun run test:e2e
+
+      # 失敗したテストの操作の記録（trace）も、このレポートに入る
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/
+          retention-days: 7
